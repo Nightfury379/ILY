@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"/><meta name="theme-color" content="#050205"/><title>Love Heart — 20+ Languages</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=DM+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100dvh;overflow:hidden;background:#050205;color:#fff;font-family:'DM Sans',system-ui,sans-serif;user-select:none}
+canvas{display:block;width:100%;height:100%;touch-action:manipulation;cursor:pointer}
+.top{position:fixed;top:max(14px,env(safe-area-inset-top));left:16px;right:16px;display:flex;justify-content:space-between;align-items:center;pointer-events:none;z-index:10}
+.pill{font-size:.7rem;letter-spacing:1.6px;text-transform:uppercase;color:rgba(255,195,212,.82);background:rgba(255,40,95,.1);border:1px solid rgba(255,90,130,.25);padding:6px 12px;border-radius:999px;backdrop-filter:blur(6px)}
+.cnt{font-size:.74rem;font-weight:700;color:#ff8aa8;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);padding:6px 11px;border-radius:999px}
+.bot{position:fixed;bottom:max(14px,env(safe-area-inset-bottom));left:12px;right:12px;display:flex;flex-direction:column;align-items:center;gap:8px;z-index:10;pointer-events:none}
+.sub{font-family:'Caveat',cursive;font-size:clamp(1.25rem,4.5vw,1.65rem);color:rgba(255,215,228,.9);text-shadow:0 0 16px rgba(255,23,68,.75);text-align:center}
+.bar{pointer-events:auto;display:flex;gap:8px;background:rgba(18,8,14,.82);border:1px solid rgba(255,110,145,.2);padding:5px 8px;border-radius:999px;backdrop-filter:blur(10px)}
+.b{border:none;background:rgba(255,50,101,.18);color:#ffd6e0;font:600 .74rem inherit;padding:6px 13px;border-radius:999px;cursor:pointer}.b:active{transform:scale(.95);background:rgba(255,50,101,.36)}
+</style>
+</head>
+<body>
+<canvas id="love"></canvas>
+<div class="top"><div class="pill">20+ Languages Heart</div><div class="cnt" id="cnt">0 / 0</div></div>
+<div class="bot"><div class="sub" id="sub">Tap heart for a glow burst</div><div class="bar"><button class="b" id="spdBtn">Speed: 1x</button><button class="b" id="repBtn">Replay</button></div></div>
+<script>
+const DEDICATION = "Every language says the same thing";
+document.getElementById('sub').textContent = DEDICATION;
+const WORDS = ["I love you","Je t'aime","Te amo","Ti amo","Ich liebe dich","사랑해","Я тебя люблю","愛してる","Ik hou van je","Seni seviyorum","Mahal kita","Te quiero","Wo ai ni","أحبك","Σ' αγαπώ","Eu te amo","Anh yêu em","Kocham cię","Jag älskar dig","Aku cinta kamu","मैं तुमसे प्यार करता हूँ","ฉันรักเธอ","Я тебе кохаю"];
+const canvas = document.getElementById('love'), ctx = canvas.getContext('2d'), cntEl = document.getElementById('cnt');
+let w=0,h=0,dpr=1,items=[],revealed=0,lastStep=0,speed=1,pulse=0,paused=false,rafId=0;
+function inHeart(x,y){const nx=x/1.18,ny=(y+0.12)/1.08,a=nx*nx+ny*ny-1;return a*a*a-nx*nx*ny*ny*ny<=0;}
+function buildLayout(){const cols=17,rows=28,padX=w*.07,padY=h*.11,usableW=w-padX*2,usableH=h-padY*2,dx=usableW/cols,dy=usableH/rows;items=[];for(let r=0;r<rows;r++){const y=padY+(r+.5)*dy,ny=1-((y-h*.48)/(h*.41));for(let c=0;c<cols;c++){const x=padX+(c+.5)*dx,nx=(x-w*.5)/(w*.44);if(!inHeart(nx,ny))continue;const word=WORDS[(r*5+c*3+((r+c)%2))%WORDS.length],edge=Math.min(1,Math.hypot(nx,ny)*.85);items.push({x,y,word,edge,phase:(r*.22+c*.15)%6.2832});}}items.sort((a,b)=>(a.y-b.y)||((a.x-w*.5)*(a.x-w*.5)-(b.x-w*.5)*(b.x-w*.5)));revealed=0;cntEl.textContent=`0 / ${items.length}`;}
+function resize(){dpr=Math.min(window.devicePixelRatio||1,2);w=window.innerWidth;h=window.innerHeight;canvas.width=Math.floor(w*dpr);canvas.height=Math.floor(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);buildLayout();}
+function draw(now){if(!lastStep)lastStep=now;const dt=(now-lastStep)/1000;lastStep=now;if(!paused&&revealed<items.length){revealed=Math.min(items.length,revealed+dt*22*speed);cntEl.textContent=`${Math.floor(revealed)} / ${items.length}`;}pulse*=.92;ctx.clearRect(0,0,w,h);const grad=ctx.createRadialGradient(w*.5,h*.48,10,w*.5,h*.48,Math.max(w,h)*.55);grad.addColorStop(0,'rgba(255,23,68,0.12)');grad.addColorStop(1,'rgba(5,2,5,0)');ctx.fillStyle=grad;ctx.fillRect(0,0,w,h);const basePx=Math.max(9.5,Math.min(13.5,w/34));ctx.textAlign='center';ctx.textBaseline='middle';const full=Math.floor(revealed),frac=revealed-full,t=now*.0025;for(let i=0;i<full;i++){const it=items[i],shimmer=.86+.14*Math.sin(t+it.phase)+pulse*.25;ctx.save();ctx.font=`700 ${basePx.toFixed(1)}px "DM Sans",sans-serif`;ctx.fillStyle=`rgba(255,${Math.round(50+25*it.edge)},${Math.round(102+35*it.edge)},${Math.min(1,shimmer)})`;ctx.shadowColor='#ff1744';ctx.shadowBlur=10+pulse*10;ctx.fillText(it.word,it.x,it.y);ctx.restore();}if(full<items.length){const it=items[full];ctx.save();ctx.font=`700 ${(basePx*(.85+.15*frac)).toFixed(1)}px "DM Sans",sans-serif`;ctx.fillStyle=`rgba(255,95,135,${frac})`;ctx.shadowColor='#ff3265';ctx.shadowBlur=14;ctx.fillText(it.word,it.x,it.y);ctx.restore();}rafId=requestAnimationFrame(draw);}
+canvas.addEventListener('click',()=>{pulse=1;if(revealed>=items.length)buildLayout();});
+document.getElementById('spdBtn').addEventListener('click',e=>{speed=speed===1?2:speed===2?.6:1;e.target.textContent=`Speed: ${speed===.6?'0.6x':speed+'x'}`;});
+document.getElementById('repBtn').addEventListener('click',()=>{buildLayout();lastStep=performance.now();});
+addEventListener('resize',resize);resize();rafId=requestAnimationFrame(draw);
+</script>
+</body>
+</html>
